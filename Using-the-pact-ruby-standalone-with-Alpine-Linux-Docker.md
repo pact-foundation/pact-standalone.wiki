@@ -58,9 +58,9 @@ RUN apk --no-cache add gcompat bash \
      && wget -q https://github.com/sgerrand/alpine-pkg-glibc/releases/download/${GLIBC_VERSION}/glibc-${GLIBC_VERSION}.apk \
      && apk --no-cache --force-overwrite add glibc-${GLIBC_VERSION}.apk
 
-RUN wget -q https://github.com/pact-foundation/pact-ruby-standalone/releases/download/v${PACT_VERSION}/pact-${PACT_VERSION}-linux-x86_64.tar.gz \
-     && tar xzf pact-${PACT_VERSION}-linux-x86_64.tar.gz \
-     && rm -rf pact-${PACT_VERSION}-linux-x86_64.tar.gz \
+RUN wget -q https://github.com/pact-foundation/pact-ruby-standalone/releases/download/v${PACT_VERSION}/pact-${PACT_VERSION}-linux-${TARGET_ARCH}.tar.gz \
+     && tar xzf pact-${PACT_VERSION}-linux-${TARGET_ARCH}.tar.gz \
+     && rm -rf pact-${PACT_VERSION}-linux-${TARGET_ARCH}.tar.gz \
      && ln -s /pact/bin/* /usr/local/bin
 
 ENTRYPOINT ["pact-mock-service"]
