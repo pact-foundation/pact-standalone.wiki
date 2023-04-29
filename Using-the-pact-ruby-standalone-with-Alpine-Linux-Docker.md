@@ -1,9 +1,67 @@
-```
-FROM ruby:2-alpine
+_TL;DR_ - `apk --no-cache add gcompat libc6-compat bash`
 
-RUN apk add --no-cache --virtual build-dependencies build-base
-RUN apk --no-cache add ca-certificates wget bash \
-  && wget -q -O /etc/apk/keys/sgerrand.rsa.pub https://alpine-pkgs.sgerrand.com/sgerrand.rsa.pub \
-  && wget https://github.com/sgerrand/alpine-pkg-glibc/releases/download/2.29-r0/glibc-2.29-r0.apk \
-  && apk add glibc-2.29-r0.apk
+Replace your entrypoint to other pact standalone commands, or adjust the Dockerfiles to suit your needs.
+
+Be sure to let us know what cool stuff you get up to
+
+`x86_64` 
+
+```Dockerfile
+FROM alpine:latest
+
+WORKDIR ../
+
+ENV TARGET_ARCH=x86_64
+ENV PACT_VERSION=2.0.0
+
+RUN apk --no-cache add gcompat libc6-compat bash
+RUN wget -q https://github.com/pact-foundation/pact-ruby-standalone/releases/download/v${PACT_VERSION}/pact-${PACT_VERSION}-linux-${TARGET_ARCH}.tar.gz \
+     && tar xzf pact-${PACT_VERSION}-linux-${TARGET_ARCH}.tar.gz \
+     && rm -rf pact-${PACT_VERSION}-linux-${TARGET_ARCH}.tar.gz \
+     && ln -s /pact/bin/* /usr/local/bin
+
+ENTRYPOINT ["pact-mock-service"]
+```
+
+arm64 / aarch64
+
+```Dockerfile
+FROM arm64v8/alpine
+
+WORKDIR ../
+
+ENV TARGET_ARCH=arm64
+ENV PACT_VERSION=2.0.0
+
+RUN apk --no-cache add gcompat libc6-compat bash
+RUN wget -q https://github.com/pact-foundation/pact-ruby-standalone/releases/download/v${PACT_VERSION}/pact-${PACT_VERSION}-linux-${TARGET_ARCH}.tar.gz \
+     && tar xzf pact-${PACT_VERSION}-linux-${TARGET_ARCH}.tar.gz \
+     && rm -rf pact-${PACT_VERSION}-linux-${TARGET_ARCH}.tar.gz \
+     && ln -s /pact/bin/* /usr/local/bin
+
+ENTRYPOINT ["pact-mock-service"]
+```
+
+x86_64 users can install replace `libc6-compat` with `glibc` directly, but gcompat is [recommended](https://wiki.alpinelinux.org/wiki/Running_glibc_programs) on Alpine's website.
+
+```Dockerfile
+FROM alpine:latest
+
+WORKDIR ../
+
+ENV TARGET_ARCH=x86_64
+ENV PACT_VERSION=2.0.0
+ENV GLIBC_VERSION=2.35-r0
+
+RUN apk --no-cache add gcompat bash \
+     && wget -O /etc/apk/keys/sgerrand.rsa.pub -q https://alpine-pkgs.sgerrand.com/sgerrand.rsa.pub \
+     && wget -q https://github.com/sgerrand/alpine-pkg-glibc/releases/download/${GLIBC_VERSION}/glibc-${GLIBC_VERSION}.apk \
+     && apk --no-cache --force-overwrite add glibc-${GLIBC_VERSION}.apk
+
+RUN wget -q https://github.com/pact-foundation/pact-ruby-standalone/releases/download/v${PACT_VERSION}/pact-${PACT_VERSION}-linux-x86_64.tar.gz \
+     && tar xzf pact-${PACT_VERSION}-linux-x86_64.tar.gz \
+     && rm -rf pact-${PACT_VERSION}-linux-x86_64.tar.gz \
+     && ln -s /pact/bin/* /usr/local/bin
+
+ENTRYPOINT ["pact-mock-service"]
 ```
