@@ -1,4 +1,4 @@
-_TL;DR_ - `apk --no-cache add gcompat libc6-compat bash`
+_TL;DR_ - `apk --no-cache add gcompat libc6-compat`
 
 Replace your entrypoint to other pact standalone commands, or adjust the Dockerfiles to suit your needs.
 
@@ -14,7 +14,7 @@ WORKDIR ../
 ENV TARGET_ARCH=x86_64
 ENV PACT_VERSION=2.0.0
 
-RUN apk --no-cache add gcompat libc6-compat bash
+RUN apk --no-cache add gcompat libc6-compat
 RUN wget -q https://github.com/pact-foundation/pact-ruby-standalone/releases/download/v${PACT_VERSION}/pact-${PACT_VERSION}-linux-${TARGET_ARCH}.tar.gz \
      && tar xzf pact-${PACT_VERSION}-linux-${TARGET_ARCH}.tar.gz \
      && rm -rf pact-${PACT_VERSION}-linux-${TARGET_ARCH}.tar.gz \
@@ -33,7 +33,7 @@ WORKDIR ../
 ENV TARGET_ARCH=arm64
 ENV PACT_VERSION=2.0.0
 
-RUN apk --no-cache add gcompat libc6-compat bash
+RUN apk --no-cache add gcompat libc6-compat
 RUN wget -q https://github.com/pact-foundation/pact-ruby-standalone/releases/download/v${PACT_VERSION}/pact-${PACT_VERSION}-linux-${TARGET_ARCH}.tar.gz \
      && tar xzf pact-${PACT_VERSION}-linux-${TARGET_ARCH}.tar.gz \
      && rm -rf pact-${PACT_VERSION}-linux-${TARGET_ARCH}.tar.gz \
@@ -65,3 +65,5 @@ RUN wget -q https://github.com/pact-foundation/pact-ruby-standalone/releases/dow
 
 ENTRYPOINT ["pact-mock-service"]
 ```
+
+Note: Versions prior to v2.3.0 require bash
